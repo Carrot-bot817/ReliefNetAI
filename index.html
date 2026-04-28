@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReliefNet Dashboard</title>
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Government Operations</p>
+      <h1>ReliefNet</h1>
+    </div>
+    <div class="status-pill">
+      <span></span>
+      SMS network active
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="control-panel" aria-labelledby="disaster-title">
+      <div class="panel-copy">
+        <p class="eyebrow">Affected Area</p>
+        <h2 id="disaster-title">Broadcast disaster alert</h2>
+        <p>Send targeted SMS alerts by distance from the affected coordinates and collect citizen replies for rescue
+          prioritization.</p>
+      </div>
+
+      <form id="disasterForm" class="form-grid">
+        <label>
+          Disaster type
+          <select id="disasterType">
+            <option>Flood</option>
+            <option>Earthquake</option>
+            <option>Cyclone</option>
+            <option>Landslide</option>
+            <option>Fire</option>
+          </select>
+        </label>
+        <label>
+          Latitude
+          <input id="latitude" type="number" step="0.000001" value="12.971600" />
+        </label>
+        <label>
+          Longitude
+          <input id="longitude" type="number" step="0.000001" value="77.594600" />
+        </label>
+        <label>
+          Alert radius in km
+          <input id="radiusKm" type="number" step="0.5" value="8" min="0.5" />
+        </label>
+        <label class="wide">
+          Public SMS instruction
+          <textarea id="instruction"
+            rows="3">Are you safe? Reply LOC:&lt;latitude,longitude&gt; STATUS:&lt;minimum/moderate/critical&gt;</textarea>
+        </label>
+        <button type="submit">Broadcast SMS</button>
+      </form>
+    </section>
+
+    <aside class="situation-panel">
+      <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80"
+        alt="Aerial view of a city landscape used by officials for emergency coordination" />
+      <div class="metric-row">
+        <article>
+          <strong id="alertCount">0</strong>
+          <span>Alerts sent</span>
+        </article>
+        <article>
+          <strong id="criticalCount">0</strong>
+          <span>Critical cases</span>
+        </article>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <nav class="tabs" aria-label="Dashboard sections">
+        <button class="tab active" data-tab="activity">Live Activity</button>
+        <button class="tab" data-tab="reports">Reports</button>
+        <button class="tab" data-tab="sms">SMS Outbox</button>
+        <button class="tab" data-tab="citizens">Citizens</button>
+        <button class="tab" data-tab="missing">Missing Persons</button>
+      </nav>
+
+      <!-- Live Activity Tab -->
+      <div id="activity" class="tab-panel active">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Real-Time Feed</p>
+            <h2>Agent Activity Log</h2>
+          </div>
+          <span id="agentStatusBadge" class="badge minimum">Checking...</span>
+        </div>
+        <div id="activityList" class="list"></div>
+      </div>
+
+      <!-- Reports Tab -->
+      <div id="reports" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Incoming Replies</p>
+            <h2>Rescue priority queue</h2>
+          </div>
+          <form id="replyForm" class="reply-form">
+            <select id="replyCitizen"></select>
+            <input id="replyLocation" type="text" value="12.9352,77.6245" aria-label="Citizen location" />
+            <select id="replyStatus" aria-label="Citizen injury status">
+              <option value="minimum">minimum</option>
+              <option value="moderate" selected>moderate</option>
+              <option value="critical">critical</option>
+            </select>
+            <button type="submit">Process Reply</button>
+          </form>
+        </div>
+        <div id="reportList" class="list"></div>
+      </div>
+
+      <!-- SMS Outbox Tab -->
+      <div id="sms" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Broadcast Log</p>
+            <h2>SMS outbox</h2>
+          </div>
+        </div>
+        <div id="smsList" class="list"></div>
+      </div>
+
+      <!-- Citizens Tab -->
+      <div id="citizens" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Public Database</p>
+            <h2>Citizens and facilities</h2>
+          </div>
+        </div>
+        <div class="data-grid">
+          <div>
+            <h3>Citizens</h3>
+            <div id="citizenList" class="list compact"></div>
+          </div>
+          <div>
+            <h3>Hospitals and shelters</h3>
+            <div id="facilityList" class="list compact"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Missing Persons Tab -->
+      <div id="missing" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Family Reunification</p>
+            <h2>Missing / Found Persons</h2>
+          </div>
+        </div>
+        <div id="adminMissingList" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <template id="emptyTemplate">
+    <article class="empty-state">
+      <strong>No records yet</strong>
+      <span>Broadcast an alert or process an SMS reply to begin.</span>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

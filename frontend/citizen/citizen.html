@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReliefNet Citizen Portal</title>
+</head>
+<body>
+    <h1>ReliefNet Citizen Portal</h1>
+
+    <h2>Emergency Help Request</h2>
+    <form id="reportForm">
+        <input type="text" id="name" placeholder="Your Name" required><br><br>
+        <input type="text" id="phone" placeholder="Phone Number" required><br><br>
+        <input type="number" step="any" id="latitude" placeholder="Latitude" required><br><br>
+        <input type="number" step="any" id="longitude" placeholder="Longitude" required><br><br>
+
+        <select id="status">
+            <option value="minimum">Minimum</option>
+            <option value="moderate">Moderate</option>
+            <option value="critical">Critical</option>
+        </select><br><br>
+
+        <textarea id="notes" placeholder="Additional Notes"></textarea><br><br>
+
+        <button type="submit">Request Help</button>
+    </form>
+
+    <hr>
+
+    <h2>Missing / Found Person Announcement</h2>
+    <form id="missingForm">
+        <input type="text" id="personName" placeholder="Person Name (if known)"><br><br>
+        <input type="text" id="age" placeholder="Approx Age"><br><br>
+        <input type="text" id="locationFound" placeholder="Found Location" required><br><br>
+        <textarea id="description" placeholder="Description"></textarea><br><br>
+
+        <button type="submit">Submit Announcement</button>
+    </form>
+
+    <hr>
+
+    <h2>Recent Missing/Found Announcements</h2>
+    <div id="announcementsList">
+        <p>Loading announcements...</p>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:8000";
+
+        document.getElementById("reportForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const payload = {
+                name: document.getElementById("name").value,
+                phone: document.getElementById("phone").value,
+                latitude: parseFloat(document.getElementById("latitude").value),
+                longitude: parseFloat(document.getElementById("longitude").value),
+                status: document.getElementById("status").value,
+                notes: document.getElementById("notes").value
+            };
+
+            const response = await fetch(`${API_BASE}/citizen/report`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            alert(data.message || "Help request submitted successfully");
+        });
+
+        document.getElementById("missingForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const payload = {
+                person_name: document.getElementById("personName").value,
+                age: document.getElementById("age").value,
+                location_found: document.getElementById("locationFound").value,
+                description: document.getElementById("description").value
+            };
+
+            const response = await fetch(`${API_BASE}/missing-persons`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            alert(data.message || "Announcement submitted successfully");
+            loadAnnouncements(); // Refresh list after submitting
+            e.target.reset(); // Clear form
+        });
+
+        async function loadAnnouncements() {
+            try {
+                const response = await fetch(`${API_BASE}/missing-persons`);
+                const announcements = await response.json();
+                
+                const list = document.getElementById("announcementsList");
+                list.innerHTML = "";
+                
+                if (announcements.length === 0) {
+                    list.innerHTML = "<p>No announcements yet.</p>";
+                    return;
+                }
+                
+                announcements.forEach(a => {
+                    const div = document.createElement("div");
+                    div.style.border = "1px solid #ccc";
+                    div.style.margin = "10px 0";
+                    div.style.padding = "10px";
+                    
+                    div.innerHTML = `
+                        <strong>Name:</strong> ${a.person_name || "Unknown"} <br>
+                        <strong>Age:</strong> ${a.age || "N/A"} <br>
+                        <strong>Found/Seen At:</strong> ${a.location_found} <br>
+                        <strong>Description:</strong> ${a.description || ""} <br>
+                        <small>Posted: ${new Date(a.created_at).toLocaleString()}</small>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) {
+                document.getElementById("announcementsList").innerHTML = "<p>Failed to load announcements.</p>";
+            }
+        }
+
+        // Load initially
+        loadAnnouncements();
+    </script>
+</body>
+</html>
